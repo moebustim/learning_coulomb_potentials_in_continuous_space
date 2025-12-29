@@ -15,7 +15,7 @@ import numpy as np
 
 # --- Domain and Grid ---
 domain_size = [1.0, 1.0, 1.0]  # Physical domain [Lx, Ly, Lz]
-m_discrete = [40, 40, 40]  # Grid resolution [nx, ny, nz]
+m_discrete = [100, 100, 100]  # Grid resolution [nx, ny, nz]
 
 # --- Bump Function (used by data_acquisition and coulomb_estimator) ---
 V_norm = 0.002668522135922286**2  # Normalization constant
@@ -59,7 +59,7 @@ def vectorized_bump_sq(x, y, z):
 # ============================================================================
 
 # --- Coulomb Source Parameters ---
-num_coulomb = 2  # Number of Coulomb sources
+num_coulomb = 10  # Number of Coulomb sources
 lambda_range = (1.0, 2.0)  # Charge λ range (min, max)
 y_dist = 0.3  # Minimum separation between sources
 sample_limit = 100  # Max attempts to sample well-separated sources
@@ -90,12 +90,13 @@ weight = 100.0  # Weight parameter (unused in current implementation)
 # ============================================================================
 
 # --- Data Handling ---
-los = "1"  # "0": load, "1": save new data, "2": sample without saving
-multi_filename = f"multi{num_coulomb}_data_m{m_discrete[0]}_v2.pkl"  # Filename (main prepends data/ directory)
+los = "0"  # "0": load, "1": save new data, "2": sample without saving 
+# Note: Generating multiple samples for plotting with los="1" is very time consuming -- use already saved data instead
+multi_filename = f"multi{num_coulomb}_data_m{m_discrete[0]}.pkl"  # Filename (main prepends data/ directory)
 real_opt = True  # Whether to use the real values for optimization benchmarking
 
 # ============================================================================
 # PLOT
 # ============================================================================
 pltnoise = True  # Whether to plot error vs noise
-pltconv = True  # Whether to plot convergence
+pltconv = False  # Whether to plot convergence

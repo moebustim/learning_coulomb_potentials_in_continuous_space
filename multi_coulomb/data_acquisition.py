@@ -125,7 +125,7 @@ def test_data(omega, lam, y, scale):
 # --- Noise ------------------------------------------------------------------
 
 
-def normal_noise(data):
+def normal_noise(data, sigma=sigma):
     """Add Gaussian noise with std sigma."""
     return data + np.random.normal(0, sigma, size=data.shape)
 

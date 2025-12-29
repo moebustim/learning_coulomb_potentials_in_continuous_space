@@ -6,14 +6,13 @@ import os
 # Add parent directory (Numerics) to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-
 import time
 import pickle
 import numpy as np
 import matplotlib.pyplot as plt
 
 from coulomb_estimator import solve_multi_coulomb
-from data_acquisition import generate_probe_points
+from data_acquisition import generate_probe_points, normal_noise
 from config import (
     num_coulomb,
     m_discrete,
@@ -24,6 +23,57 @@ from config import (
     pltnoise,
     pltconv,
 )
+
+
+def generate_iid_data(num_samples, sigma=0):
+    """Generate and save multiple versioned data files.
+
+    Creates num_samples data files with names ..._vXX.pkl where XX is zero-padded.
+    Each file contains charge, position, local_averages, and Noise_std.
+
+    Args:
+        num_samples (int): Number of data files to generate.
+        sigma (float): Noise standard deviation (default: 0 for noiseless).
+    """
+
+    # Ensure data directory exists and construct full path
+    data_dir = os.path.join(os.path.dirname(__file__), "data")
+    os.makedirs(data_dir, exist_ok=True)
+
+    # Extract base name without version suffix
+    # base_name, ext = os.path.splitext(os.path.basename(multi_filename))
+    # prefix = base_name.split("_v")[0] if "_v" in base_name else base_name
+
+    print(f"Generating {num_samples} versioned data files...")
+    start_total = time.time()
+
+    for idx in range(num_samples):
+        # Generate data
+        start = time.time()
+        lam, y, omega = generate_probe_points(
+            m_discrete, lambda_range, domain_size, sigma, compl_rate=False
+        )
+
+        # Create versioned filename
+        fname = f"{os.path.basename(multi_filename)}_v{idx + 1:02d}"
+        fpath = os.path.join(data_dir, fname)
+
+        # Save to file
+        data = {
+            "charge": lam,
+            "position": y,
+            "local_averages": omega,
+            "Noise_std": sigma,
+        }
+        with open(fpath, "wb") as f:
+            pickle.dump(data, f)
+
+        end = time.time()
+        print(f"Saved: {fname} ({idx + 1}/{num_samples}) - {end - start:.2f} s")
+
+    end_total = time.time()
+    print(f"Total elapsed time - data generation: {end_total - start_total:.2f} s")
+    print(f"All files saved to: {data_dir}")
 
 
 def plot_error_vs_noise(num_errors, num_samples):
@@ -37,20 +87,46 @@ def plot_error_vs_noise(num_errors, num_samples):
     sigma_values = 10 ** (-np.arange(3, num_errors + 3, 1, dtype=np.float64))
     abs_errors = np.zeros((num_errors, num_samples))
 
+    # Construct data path inside multi_coulomb/data/
+    data_dir = os.path.join(os.path.dirname(__file__), "data")
+    os.makedirs(data_dir, exist_ok=True)
+
+    omega_list = np.zeros(tuple([num_samples]) + tuple(m_discrete))
+    lam_list = np.zeros(tuple([num_samples, num_coulomb]))
+    y_list = np.zeros(tuple([num_samples, num_coulomb, 3]))
+
+    base_name, ext = os.path.splitext(os.path.basename(multi_filename))
+    prefix = base_name.split("_v")[0] if "_v" in base_name else base_name
+
+    # Load all noiseless data samples
+    print("Loading noiseless data samples...")
+    for idx in range(num_samples):
+        fname = f"{prefix}_v{idx + 1:02d}{ext}"
+        print(f"Loading: {fname}")
+        fpath = os.path.join(data_dir, fname)
+
+        with open(fpath, "rb") as f:
+            data = pickle.load(f)
+        lam_list[idx] = np.asarray(data["charge"])
+        y_list[idx] = np.asarray(data["position"])
+        omega_list[idx] = np.asarray(data["local_averages"])
+    print("All noiseless data loaded.")
+
     start = time.time()
+    print("Starting error analysis over noise levels...")
     for i in range(num_errors):
         for j in range(num_samples):
-            # Generate data and estimate parameters
-            lam, y, omega = generate_probe_points(
-                m_discrete, lambda_range, domain_size, sigma_values[i], False
-            )
-            error_y, error_lam, it = solve_multi_coulomb(omega, lam, y, False)[2:]
+            # Generate perturbed data from loaded noiseless data
+            omega = normal_noise(omega_list[j], sigma_values[i])
+            error_y, error_lam, it = solve_multi_coulomb(
+                omega, lam_list[j], y_list[j], False
+            )[2:]
 
             # Record maximum error (charge or position)
             abs_errors[i, j] = np.max([error_y[it - 1], error_lam[it - 1]])
         print(f"{i / num_errors * 100:.0f}%", end="\r")
-
     end = time.time()
+    print("Error analysis completed.")
     print(f"Elapsed time: {end - start:.6f} seconds")
 
     # Plot
@@ -93,7 +169,11 @@ def plot_error_vs_noise(num_errors, num_samples):
 
 
 def plot_convergence(m_discrete, sigma):
-    """Plot convergence of iterative refinement (single run)."""
+    """Plot convergence of iterative refinement (single run).
+    Args:
+        m_discrete (list): Grid resolution [nx, ny, nz].
+        sigma (float): Noise standard deviation if data is generated.
+    """
 
     # Construct data path inside multi_coulomb/data/
     data_dir = os.path.join(os.path.dirname(__file__), "data")
@@ -145,7 +225,7 @@ def plot_convergence(m_discrete, sigma):
     # Print per-iteration errors
     print("\nConvergence (per iteration):")
     for k in range(it):
-        print(f"  it {k+1:2d}: |Δy|={err_y[k]:.3e}, |Δλ|={err_lam[k]:.3e}")
+        print(f"  it {k+1:2d}: |Δy|={error_y[k]:.3e}, |Δλ|={error_lam[k]:.3e}")
 
     # Plot convergence
     plt.semilogy(
@@ -157,6 +237,7 @@ def plot_convergence(m_discrete, sigma):
     plt.xlabel("Iterations")
     plt.ylabel("Absolute errors (log scale)")
     plt.title(f"Convergence (K={num_coulomb}, σ={sigma:g}, m={m_discrete[0]})")
+    plt.xticks(range(1, it + 1))
     # plt.grid(True, which="both", ls="--", alpha=0.3)
     plt.legend()
     plt.tight_layout()
@@ -172,6 +253,8 @@ def plot_convergence(m_discrete, sigma):
 
 if __name__ == "__main__":
     if pltnoise:
-        plot_error_vs_noise(num_errors=1, num_samples=1)
+        if los == "1":
+            generate_iid_data(num_samples=10, sigma=0)
+        plot_error_vs_noise(num_errors=10, num_samples=10)
     if pltconv:
         plot_convergence(m_discrete=[100, 100, 100], sigma=1e-6)

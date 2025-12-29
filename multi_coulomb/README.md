@@ -33,7 +33,13 @@ Edit `config.py` for key parameters:
 - `sigma` - noise level (higher = harder)
 - `lambda_range` - charge parameter range
 - **Refinement:** `box_size1`, `box_size2`, `max_approx_step`, `prec_step`
-- `los` - "0": load, "1": save, "2": sample only
+- `los` - "0": load, "1": save, "2": sample only (used by main, time-expensive for plotter)
+- **Plotting:**
+  - `pltnoise` - whether to plot error vs. noise
+  - `pltconv` - whether to plot convergence behavior
+  - `multi_filename` - base filename for data storage (e.g., `multi10_data_m100.pkl`)
+
+**Note:** Generating multiple samples with `los="1"` is very time consuming. Use `generate_iid_data()` once, then reuse the saved data for efficient error sweeps.
 
 ## Usage
 
@@ -42,10 +48,26 @@ Edit `config.py` for key parameters:
 python multi_main.py
 ```
 
-**Error analysis:**
-```bash
-python plotter.py
-```
+**Error analysis (plotting errors vs. noise levels):**
+
+The `plotter.py` workflow has two stages:
+
+1. **Generate sample data (one-time setup):**
+   ```bash
+   from plotter import generate_iid_data
+   generate_iid_data(num_samples=10, sigma=0)
+   ```
+   Creates versioned data files (`multi10_data_m100_v01.pkl`, etc.) in the `data/` directory for reuse across noise sweeps.
+
+2. **Plot error vs. noise:**
+   ```bash
+   python plotter.py
+   ```
+   Loads pre-generated noiseless samples, applies varying noise levels, and plots estimation errors. This is much faster than regenerating data for each noise level.
+
+**Configuration:**
+- Set `pltnoise = True` in `config.py` to enable error plotting
+- Set `num_samples` (samples per noise level) and `num_errors` (number of noise levels) as function arguments
 
 ## Algorithm
 
