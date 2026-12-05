@@ -14,8 +14,12 @@ Please open an issue on GitHub with:
 1. Fork and create a branch: `git checkout -b feature/your-feature`
 2. Make your changes and test them:
    ```bash
-   python single_coulomb/single_main
-   python multi_coulomb/main
+   python single_coulomb/single_main.py
+   python multi_coulomb/multi_main.py
+   ```
+   Regression tests (requires `pytest` in addition to `requirements.txt`):
+   ```bash
+   python -m pytest tests
    ```
 3. Follow PEP 8 style and add docstrings for new functions
 4. Push your branch and create a Pull Request

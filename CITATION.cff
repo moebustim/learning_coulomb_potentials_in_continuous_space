@@ -7,13 +7,7 @@ authors:
     family-names: Möbus
     affiliation: University of Tübingen / University of Cambridge
     website: https://github.com/MitTimM
-  - given-names: Andreas
-    family-names: Bluhm
-  - given-names: Marius
-    family-names: Lemm
-  - given-names: Oliver
-    family-names: Siebert
-repository-code: https://github.com/MitTimM/learning_coulomb_potentials_in_continuous_space
+repository-code: https://github.com/moebustim/learning_coulomb_potentials_in_continuous_space
 url: https://arxiv.org/abs/2510.08471
 abstract: "Code for learning and estimating Coulomb potential parameters in continuous space using fermion-based techniques."
 keywords:
@@ -23,8 +17,8 @@ keywords:
   - numerical methods
   - scientific computing
 license: CC0-1.0
-date-released: 2024-12-12
-version: 1.0.0
+date-released: 2026-12-05
+version: 1.0.1
 identifiers:
   - description: The arXiv paper associated with this software
     type: url

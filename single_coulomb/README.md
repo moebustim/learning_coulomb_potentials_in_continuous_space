@@ -17,9 +17,9 @@ Estimates charge (λ) and position (y) of a single Coulomb source from noisy loc
 | File | Purpose |
 |------|---------|
 | `single_main.py` | Entry point; handles data loading/generation and estimation |
-| `single_data_acquisition.py` | Generates synthetic data with noise; computes local averages |
-| `single_coulomb_estimator.py` | Core linear system solver for parameter estimation |
-| `single_plotter.py` | Error analysis; plots estimation error vs. noise levels |
+| `data_acquisition.py` | Generates synthetic data with noise; computes local averages |
+| `coulomb_estimator.py` | Core linear system solver for parameter estimation |
+| `plotter.py` | Error analysis; plots estimation error vs. noise levels |
 | `config.py` | Configuration parameters (grid, noise, integration settings) |
 | `data/` | Data storage directory (created at runtime) |
 | `figures/` | Output plots and figures |
@@ -42,7 +42,7 @@ python single_main.py
 
 **Error analysis:**
 ```bash
-python single_plotter.py
+python plotter.py
 ```
 
 ## Algorithm

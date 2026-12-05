@@ -273,7 +273,9 @@ def solve_multi_coulomb(omega, lam, y, compl_rate=True):
         y (ndarray): True positions (for error tracking).
 
     Returns:
-        tuple: (lam_est, y_est, error_y, error_lam, it)
+        tuple: (lam_est, y_est, error_y, error_lam, it). Estimates remain in
+        data-dependent order. Error histories are matched to truth and recorded
+        after each completed update.
     """
     scale = np.divide(domain_size, m_discrete)
 
@@ -289,12 +291,6 @@ def solve_multi_coulomb(omega, lam, y, compl_rate=True):
 
     y_est = space_vector(y_est_index, scale)
     lam_est = rough_lambda_estimate(omega, y_est, scale, box_size2)
-
-    # Match to true values
-    perm = best_permutation(y, y_est)
-    y_est = y_est[perm]
-    lam_est = lam_est[perm]
-    y_est_index = y_est_index[perm]
 
     # Define local boxes
     local_boxes = np.array(
@@ -319,18 +315,6 @@ def solve_multi_coulomb(omega, lam, y, compl_rate=True):
         or np.max(np.abs(lam_est - lam_prev)) > prec_step
     ) and it < max_approx_step:
 
-        if real_opt:
-            error_y[it] = np.linalg.norm(y - y_est)
-            error_lam[it] = np.linalg.norm(lam - lam_est)
-
-        if compl_rate and real_opt:
-            print(
-                f"Iteration {it+1}: |Δy| = {error_y[it]:.6e}, |Δλ| = {error_lam[it]:.6e}"
-            )
-
-        elif compl_rate:
-            print(f"Iteration {it+1} in progress...")
-
         y_prev, lam_prev = y_est.copy(), lam_est.copy()
 
         # Refine positions and charges
@@ -346,6 +330,20 @@ def solve_multi_coulomb(omega, lam, y, compl_rate=True):
             weight,
         )
         lam_est = rough_lambda_estimate(omega, y_est, scale, box_size2)
+
+        # Match only for error evaluation, without changing the update order.
+        if real_opt:
+            perm = best_permutation(y, y_est)
+            error_y[it] = np.linalg.norm(y - y_est[perm])
+            error_lam[it] = np.linalg.norm(lam - lam_est[perm])
+
+        if compl_rate and real_opt:
+            print(
+                f"Iteration {it+1}: |Δy| = {error_y[it]:.6e}, |Δλ| = {error_lam[it]:.6e}"
+            )
+
+        elif compl_rate:
+            print(f"Iteration {it+1} in progress...")
 
         it += 1
 

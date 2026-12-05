@@ -1,0 +1,29 @@
+{
+  "noise_cases": 100,
+  "all_final_errors_checked": true,
+  "seed_rule": "20261205 + 100 * level + sample (sample=1..10)",
+  "workers": 4,
+  "max_iterations": 9,
+  "cases_at_iteration_limit": 0,
+  "convergence_noise_std": 1e-05,
+  "convergence_title": "Convergence (K=10, \u03c3=1e-05, m=100)",
+  "inputs": {
+    "multi10_data_m100.pkl": "0f6c44927c502c832bf20f86abe5d71d5a226d37271dcf7515adde490dd455f0",
+    "multi10_data_m100_v01.pkl": "f3928c6eb18e17883e9aa4eb2c71ef286a0eca801bb8eb6e6158b7fc8e3ee0e6",
+    "multi10_data_m100_v02.pkl": "7c706f94c57856d7ae44ff36f36a74867df06a7ef53b2d32836018a4fc637b4f",
+    "multi10_data_m100_v03.pkl": "894c9f1d0cddda2c54da1d40e8617595c9de62678aed9c69a7b2368da78bd395",
+    "multi10_data_m100_v04.pkl": "089abf8961e21e6aaf89b54971410b40955bed553582eed25e00b429dff35a21",
+    "multi10_data_m100_v05.pkl": "a9de2a2aca28f402a72a1c9c5985f06faa2ea2d0c5eca19b46e67c7f94ef7dcb",
+    "multi10_data_m100_v06.pkl": "8c761bfcf32e79f6b05b547e575aa0f4dca32d260f84c04fa609d982fea9adb6",
+    "multi10_data_m100_v07.pkl": "a4197ce4067580d548b9961597ec608d65b9559ca12486343a966dfc22a1e409",
+    "multi10_data_m100_v08.pkl": "6be3a420c05a903d870a4b85a3a2e4e14277062f62c5038b499f2a793398e19e",
+    "multi10_data_m100_v09.pkl": "7170c48ced0d694ef9284433481ccd4b987d955dc83b8272cf6e81b734447fa9",
+    "multi10_data_m100_v10.pkl": "ab0c46ff32c584e9fe97c9ae4c4f1122a2e1b5012eb8bd3ebedc9d8dfd873656"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.1"
+  }
+}

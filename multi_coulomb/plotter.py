@@ -40,9 +40,9 @@ def generate_iid_data(num_samples, sigma=0):
     data_dir = os.path.join(os.path.dirname(__file__), "data")
     os.makedirs(data_dir, exist_ok=True)
 
-    # Extract base name without version suffix
-    # base_name, ext = os.path.splitext(os.path.basename(multi_filename))
-    # prefix = base_name.split("_v")[0] if "_v" in base_name else base_name
+    # Use the same filename convention as the noise-sweep loader.
+    base_name, ext = os.path.splitext(os.path.basename(multi_filename))
+    prefix = base_name.split("_v")[0]
 
     print(f"Generating {num_samples} versioned data files...")
     start_total = time.time()
@@ -55,7 +55,7 @@ def generate_iid_data(num_samples, sigma=0):
         )
 
         # Create versioned filename
-        fname = f"{os.path.basename(multi_filename)}_v{idx + 1:02d}"
+        fname = f"{prefix}_v{idx + 1:02d}{ext}"
         fpath = os.path.join(data_dir, fname)
 
         # Save to file
@@ -187,6 +187,7 @@ def plot_convergence(m_discrete, sigma):
         lam = data["charge"]
         y = data["position"]
         omega = data["local_averages"]
+        sigma = data["Noise_std"]
 
     elif los == "1":  # Sample and save
         start = time.time()

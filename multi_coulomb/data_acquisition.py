@@ -185,5 +185,5 @@ def generate_probe_points(
         )
 
     # Add noise
-    omega = normal_noise(omega)
+    omega = normal_noise(omega, sigma)
     return lam, y, omega
